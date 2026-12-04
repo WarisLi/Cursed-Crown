@@ -1,0 +1,9 @@
+{
+  "name": "cursed-crown",
+  "version": "1.21.0",
+  "description": "16-bit Dark Fantasy Monopoly browser game with asymmetric Step/AP dice and survival combat",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js"
+  }
+}

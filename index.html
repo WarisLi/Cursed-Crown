@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursed Crown — 16-bit Dark Fantasy Monopoly</title>
+  <link rel="icon" type="image/jpeg" href="assets/favicon.jpeg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Left Column: Player Roster & Collapsible Log -->
+    <aside class="side-column">
+      <div id="roster-list" class="roster-list" aria-label="Dark Lords Roster"></div>
+
+      <section id="log-drawer" class="pixel-panel log-drawer" aria-label="Chronicle Log">
+        <button type="button" id="btn-toggle-log" class="log-toggle-btn" aria-expanded="false">
+          📜 Chronicle Log (0) ▾
+        </button>
+        <div id="log-drawer-body" class="log-drawer-body is-hidden">
+          <div id="chronicle-log" class="chronicle-log"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Stage: 16-bit 40-Tile Board with Center Court HUD -->
+    <section class="board-stage">
+      <div class="board-frame">
+        <img id="board-map-asset" src="assets/board_map.jpeg" alt="" hidden />
+        <canvas id="board-canvas" width="880" height="880" aria-label="Cursed Crown 40-Tile Game Board"></canvas>
+
+        <!-- Center Court HUD inside the 40-Tile Perimeter -->
+        <div class="board-center-hud" aria-label="Turn Controls and Tile Inspector">
+          <header class="court-header">
+            <div class="court-brand">
+              <div class="court-brand-row">
+                <img src="assets/favicon.jpeg" alt="" class="court-brand-icon" width="22" height="22" />
+                <span class="court-title">CURSED CROWN</span>
+              </div>
+              <span id="turn-active-badge" class="turn-active-badge">—</span>
+            </div>
+            <div class="court-header-actions">
+              <button type="button" id="btn-ai-speed" class="pixel-btn compact secondary" aria-label="Toggle AI Speed">
+                ⏩ 1×
+              </button>
+              <button type="button" id="btn-open-rules" class="pixel-btn compact secondary" aria-label="How to Play">
+                ❓
+              </button>
+              <button type="button" id="btn-toggle-lang" class="pixel-btn compact secondary" aria-label="Switch Language">
+                🇬🇧 EN
+              </button>
+              <button type="button" id="btn-toggle-audio" class="pixel-btn compact secondary" aria-label="Toggle Sound Effects">
+                🔊 SFX
+              </button>
+              <button type="button" id="btn-open-setup" class="pixel-btn compact secondary">
+                🔄 New Game
+              </button>
+            </div>
+          </header>
+
+          <div class="court-body">
+            <!-- Lunar Cycle Forecast / Active Event Ribbon (top) -->
+            <div id="lunar-cycle-banner" class="lunar-cycle-banner" aria-live="polite"></div>
+
+            <!-- Monopoly Match-Point Alert (2/3 Color Sets Warning) -->
+            <div id="monopoly-alert-banner" class="monopoly-alert-banner is-hidden" aria-live="polite"></div>
+
+            <!-- Open Map Stage with Animated Black Stone Dice -->
+            <div class="court-map-stage">
+              <div id="dice-tray" class="dice-readout-grid">
+                <div id="step-die-wrap" class="die-token-wrap">
+                  <div id="step-die-cube" class="stone-die-cube die-step">
+                    <span id="step-die-value" class="dice-box-value step">–</span>
+                  </div>
+                  <div class="stone-die-shadow"></div>
+                  <span id="lbl-step-dice" class="dice-box-label">Step Dice</span>
+                </div>
+                <div id="ap-die-wrap" class="die-token-wrap">
+                  <div id="ap-die-cube" class="stone-die-cube die-ap">
+                    <span id="ap-die-value" class="dice-box-value ap">–</span>
+                  </div>
+                  <div class="stone-die-shadow"></div>
+                  <span id="lbl-ap-dice" class="dice-box-label">AP Dice</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Frameless Bottom Action Dock -->
+            <section class="court-action-dock">
+              <div class="turn-primary-row single-primary">
+                <button type="button" id="btn-turn-step" class="pixel-btn primary">
+                  🎲 Roll Dice
+                </button>
+              </div>
+              <div class="ap-action-zone">
+                <div class="ap-pool-floating-row">
+                  <span id="ap-pool-value" class="ap-pool-pill">⚡ 0 AP</span>
+                </div>
+                <div class="action-preview-grid">
+                  <button type="button" id="btn-upgrade" class="pixel-btn">
+                    🏰 Upgrade (1 AP)
+                  </button>
+                  <button type="button" id="btn-mend" class="pixel-btn">
+                    🩸 Mend (2 AP→+1 HP)
+                  </button>
+                  <button type="button" id="btn-use-item" class="pixel-btn">
+                    🎒 Use Item (1 AP)
+                  </button>
+                </div>
+              </div>
+              <div id="strider-bar" class="strider-bar is-hidden">
+                <span id="lbl-strider">👢 Strider Boots (Free ±1):</span>
+                <div class="strider-btns">
+                  <button type="button" id="btn-strider-minus" class="pixel-btn compact gold">-1</button>
+                  <button type="button" id="btn-strider-plus" class="pixel-btn compact gold">+1</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Combat / Event / Victory Overlay inside Center Court Body (below Header) -->
+            <div id="court-overlay" class="court-overlay is-hidden" role="dialog" aria-modal="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Persistent Tile Inspector -->
+    <aside class="side-column right-column">
+      <section class="pixel-panel">
+        <div class="panel-title">
+          <span id="lbl-inspector-title">Tile Inspector</span>
+          <span id="lbl-inspector-hint">Click Any Tile</span>
+        </div>
+        <div id="tile-inspector-content"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Clean Title Screen -->
+  <div id="title-screen" class="title-screen" role="dialog" aria-modal="true" aria-label="Cursed Crown Title Screen">
+    <div class="title-hero-frame">
+      <img src="assets/logo.jpeg" alt="Cursed Crown" class="title-logo-img" width="1024" height="1024" />
+      <div class="title-overlay-controls">
+        <div class="title-lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-lang="en">🇬🇧 EN</button>
+          <button type="button" class="lang-btn" data-lang="th">🇹🇭 ไทย</button>
+          <button type="button" id="btn-title-audio" class="lang-btn title-audio-btn" aria-label="Toggle Audio">🎵 Audio</button>
+        </div>
+        <button type="button" id="btn-enter-setup" class="pixel-btn primary title-play-btn">
+          ⚔️ Play Game
+        </button>
+        <div id="version-badge" class="version-badge title-version-badge">Cursed Crown</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Setup Modal (3-Step: Contenders -> Turn Order Roll -> Reverse-Order Character Draft) -->
+  <div id="setup-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="modal-card setup-modal-card">
+      <div class="modal-header">
+        <h1 id="setup-title">SELECT CONTENDERS</h1>
+        <p id="setup-subtitle">Configure 2–4 Contenders (Mix Human &amp; AI Bots • Mouse-Only Controls)</p>
+      </div>
+      <div id="setup-options-bar" class="setup-options-bar" role="group" aria-label="Match Options"></div>
+      <div id="setup-slots" class="setup-slots"></div>
+      <div id="setup-stage-body" class="setup-stage-body is-hidden"></div>
+      <div id="setup-error" class="setup-error"></div>
+      <div class="setup-actions-row">
+        <button type="button" id="btn-back-title" class="pixel-btn secondary">
+          ⬅ Title
+        </button>
+        <button type="button" id="btn-start-match" class="pixel-btn primary">
+          🎲 Confirm &amp; Roll Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Restart / New Game Modal -->
+  <div id="confirm-restart-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-restart-title">
+    <div class="modal-card confirm-modal-card">
+      <div class="modal-header">
+        <h1 id="confirm-restart-title">🔄 START NEW MATCH?</h1>
+        <p id="confirm-restart-desc">Your current match progress will be lost. Return to match setup?</p>
+      </div>
+      <div class="setup-actions-row">
+        <button type="button" id="btn-cancel-restart" class="pixel-btn secondary">
+          ✖️ Cancel
+        </button>
+        <button type="button" id="btn-confirm-restart" class="pixel-btn primary">
+          🔄 Yes, New Game
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Rules Guide Modal -->
+  <div id="rules-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+    <div class="modal-card rules-modal-card">
+      <div class="modal-header">
+        <h1 id="rules-modal-title">📖 HOW TO PLAY</h1>
+        <p id="rules-modal-subtitle">Cursed Crown — Quick Reference</p>
+      </div>
+      <div id="rules-modal-body" class="rules-modal-body"></div>
+      <div class="setup-actions-row">
+        <button type="button" id="btn-close-rules" class="pixel-btn gold">
+          ✔ Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
